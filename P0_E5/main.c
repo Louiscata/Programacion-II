@@ -1,0 +1,171 @@
+/*
+ * Ejercicio 5
+ * Fecha: 04/02/2022
+ * Respuesta apartado b): La función destruirMatriz() funciona de manera correcta, pues
+ * libera primero la memoria del vector "datos", que se reserva después (por lo que hay que liberarla antes) y
+ * después libera la memoria del puntero a la matriz. Sin embargo, si tratamos de ejecutar alguna función después,
+ * obtenemos un error, pues el programa comprueba que la matriz no existe viendo si es igual a 0, y lo más común es
+ * que un puntero liberado no apunte a la posición 0 por si solo. Por eso, para que no se produzcan errores
+ * posteriores, es preciso igualar la matriz a 0, lo cual podemos hacer después de llamar a la función. Además,
+ * al salir del programa debemos destruir las matrices que existan, lo cual también se ha añadido.
+ * 
+ * PROGRAMA PARA REALIZAR OPERACIONES BÁSICAS CON UNA MATRIZ DINÁMICA
+ *
+ * OBJETIVO: DEPURAR USANDO LAS HERRAMIENTAS DE NETBEANS. EL PROGRAMA TIENE COMO MÍNIMO SEIS ERRORES
+ * DOCUMENTAR LAS CORRECCIONES INTRODUCIDAS, PONIENDO UN COMENTARIO CON LA SENTENCIA INCORRECTA AL
+ * LADO DE LA SENTENCIA CORREGIDA
+ *
+ * PRUEBAS:
+ * - número de filas o columnas: 0
+ *      El programa devuelve: "La matriz debe contar con, al menos, una fila y una columna"
+ * - acceder a un dato con índices negativos
+ *      El programa devuelve: "Ese elemento no existe"
+ * - verificar todas las operaciones, para matrices pequeñas (2,3 filas/cols)
+ *      - número de filas y columnas distintos en las dos matrices
+ *      - número de filas igual y de columnas distinto
+ *      - número de columnas igual y de filas distinto
+ */
+
+#include "matriz.h"
+
+int main(int argc, char** argv) {
+    int f, c; //i y k no son necesarias
+    float valor;
+    matriz *a = 0, *b = 0, *aux = 0;
+    char opcion, resp;
+
+
+    do {
+        printf("---------------------Libreria matrices---------------------\n\n");
+        printf("1-Crear matrices\n");
+        printf("2-Asignar elementos\n");
+        printf("3-Obtener elemento\n");
+        printf("4-Imprimir matrices\n");
+        printf("5-Sumar matrices\n");
+        printf("6-Producto de matrices\n");
+        printf("7-Eliminar matrices\n");
+        printf("0-Salir\n");
+        printf("Opcion: ");
+        //scanf(" %c", opcion); | Es necesario un '&' delante de "opción"
+        scanf(" %c", &opcion);
+
+        switch (opcion) {
+            case '0':
+                printf("Destruyendo Matrices...\n"); // por si queda memoria sin liberar
+                if (a != 0){
+                    destruirMatriz(a);
+                    a = 0;
+                    printf("Matriz 'a' eliminada\n");
+                }
+                if (b != 0){
+                    destruirMatriz(b);
+                    b = 0;
+                    printf("Matriz 'b' eliminada\n");
+                }
+                if (aux != 0){
+                    destruirMatriz(aux);
+                    aux = 0;
+                }
+                printf("Saliendo del programa\n");
+                break;
+            case '1':
+                printf("Introduzca el numero de filas de la matriz 'a': ");
+                //scanf("%f", &f); | f es un entero, debe especificarse con %d
+                scanf("%d", &f);
+                printf("Introduzca el numero de columnas de la matriz 'a': ");
+                scanf("%d", &c);
+                a = crearMatriz(f, c);
+
+                printf("Introduzca el numero de filas de la matriz 'b': ");
+                //scanf("%f", &f); | de nuevo, f es un entero y debe especificarse como tal
+                scanf("%d", &f);
+                printf("Introduzca el numero de columnas de la matriz 'b': ");
+                scanf("%d", &c);
+                b = crearMatriz(f, c);
+
+                break;
+            case '2':
+                if (a != 0 && b != 0){
+                    printf("Matriz A\n");
+                    for (f = 0; f < a->filas; f++)
+                        for (c = 0; c < a->columnas; c++) {
+                            printf("Introduzca el valor de la posicion %dx%d: ", f + 1, c + 1);
+                            scanf("%f", &valor);
+                            asignarElemento(f, c, valor, a);
+                        }
+                    printf("Matriz B\n");
+                    for (f = 0; f < b->filas; f++)
+                        for (c = 0; c < b->columnas; c++) {
+                            printf("Introduzca el valor de la posicion %dx%d: ", f + 1, c + 1);
+                            scanf("%f", &valor);
+                            //asignarElemento(f, c, valor, a); | en este caso queremos rellenar la matriz b
+                            asignarElemento(f, c, valor, b);
+                    }
+                }
+                else
+                    printf("Alguna de las matrices no existe\n\n");
+
+                break;
+            case '3':
+                do {
+                    printf("De que matriz quieres ver un elemento? (a/b): ");
+                    scanf(" %c", &resp);
+                } while (resp != 'a' && resp != 'b');
+                printf("Introduce fila y columna (fila columna): ");
+                scanf("%d %d", &f, &c);
+                if (resp == 'a') {
+                    //valor = obtenerElemento(f, c, b); | queremos un elemento de 'a', no de 'b'
+                    valor = obtenerElemento(f, c, a);
+                    if (a != 0) // por si a no existe
+                        printf("El valor de la fila y columna seleccionada es: %f\n", valor);
+                } else if (resp == 'b') {
+                    //valor = obtenerElemento(f, c, a); | queremos un elemento de 'b', no de 'a'
+                    valor = obtenerElemento(f, c, b);
+                    if (b != 0) // por si b no existe
+                        printf("El valor de la fila y columna seleccionada es: %f\n", valor);
+                }
+                break;
+            case '4':
+                printf("Matriz A\n");
+                imprimirMatriz(a);
+                printf("Matriz B\n");
+                imprimirMatriz(b);
+                break;
+            case '5':
+                aux = suma(a, b);
+                if (a != 0 && b != 0){
+                    imprimirMatriz(aux);
+                    destruirMatriz(aux);
+                    aux = 0;
+                }
+                break;
+            case '6':
+                aux = producto(a, b);
+                if (a != 0 && b != 0){
+                    imprimirMatriz(aux);
+                    //destruirMatriz(aux); sobra uno de los destruirMatriz
+                    destruirMatriz(aux);
+                }
+                aux = 0;
+                break;
+            case '7': // en esta función se ha añadido un 'if' por si alguna de las matrices no existe
+                if (a != 0){
+                    destruirMatriz(a);
+                    a = 0;
+                    printf("Matriz 'a' eliminada\n");
+                }
+                if (b != 0){
+                    destruirMatriz(b);
+                    b = 0;
+                    printf("Matriz 'b' eliminada\n");
+                }
+                printf("Matrices elminadas...\n");
+                break;
+            default:
+                printf("Opcion incorrecta\n");
+                break;
+        }
+    } while (opcion != '0');
+
+    return (EXIT_SUCCESS);
+}
